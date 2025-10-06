@@ -1,0 +1,278 @@
+﻿@model IEnumerable<MVC_Crud.Models.Employee>
+@{
+    ViewData["Title"] = "Employee Management";
+}
+
+<style>
+    .employee-container {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 40px 20px;
+    }
+
+    .content-wrapper {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .header-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 40px;
+        animation: fadeInDown 0.6s ease-out;
+    }
+
+    .page-title {
+        color: white;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin: 0;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .create-btn {
+        background: white;
+        color: #667eea;
+        padding: 14px 32px;
+        border-radius: 50px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 1rem;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .create-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+        color: #764ba2;
+    }
+
+    .create-btn::before {
+        content: "➕";
+        font-size: 1.1rem;
+    }
+
+    .table-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        overflow: hidden;
+        animation: fadeInUp 0.8s ease-out;
+    }
+
+    .employee-table {
+        width: 100%;
+        margin: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .employee-table thead {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .employee-table thead th {
+        color: white;
+        padding: 20px 16px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border: none;
+        text-align: left;
+    }
+
+    .employee-table tbody tr {
+        transition: all 0.3s ease;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .employee-table tbody tr:hover {
+        background: linear-gradient(90deg, #f8f9ff 0%, #fff 100%);
+        transform: scale(1.01);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+    }
+
+    .employee-table tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    .employee-table tbody td {
+        padding: 18px 16px;
+        color: #333;
+        font-size: 0.95rem;
+        border: none;
+    }
+
+    .employee-table tbody td:first-child {
+        font-weight: 600;
+        color: #667eea;
+    }
+
+    .action-links {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .action-link {
+        padding: 8px 16px;
+        border-radius: 20px;
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+        display: inline-block;
+    }
+
+    .action-link.edit {
+        background: #4ade80;
+        color: white;
+    }
+
+    .action-link.edit:hover {
+        background: #22c55e;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(74, 222, 128, 0.4);
+    }
+
+    .action-link.details {
+        background: #60a5fa;
+        color: white;
+    }
+
+    .action-link.details:hover {
+        background: #3b82f6;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(96, 165, 250, 0.4);
+    }
+
+    .action-link.delete {
+        background: #f87171;
+        color: white;
+    }
+
+    .action-link.delete:hover {
+        background: #ef4444;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(248, 113, 113, 0.4);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #666;
+    }
+
+    .empty-state-icon {
+        font-size: 4rem;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+
+    @@keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .header-section {
+            flex-direction: column;
+            gap: 20px;
+            text-align: center;
+        }
+
+        .page-title {
+            font-size: 2rem;
+        }
+
+        .table-card {
+            overflow-x: auto;
+        }
+
+        .employee-table {
+            min-width: 800px;
+        }
+
+        .action-links {
+            flex-direction: column;
+            gap: 8px;
+        }
+    }
+</style>
+
+<div class="employee-container">
+    <div class="content-wrapper">
+        <div class="header-section">
+            <h1 class="page-title">👥 Employee Management</h1>
+            <a asp-action="Create" class="create-btn">Create New Employee</a>
+        </div>
+
+        <div class="table-card">
+            @if (Model != null && Model.Any())
+            {
+                <table class="employee-table">
+                    <thead>
+                        <tr>
+                            <th>@Html.DisplayNameFor(model => model.Name)</th>
+                            <th>@Html.DisplayNameFor(model => model.Position)</th>
+                            <th>@Html.DisplayNameFor(model => model.Salary)</th>
+                            <th>@Html.DisplayNameFor(model => model.Email)</th>
+                            <th>@Html.DisplayNameFor(model => model.Phone)</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@Html.DisplayFor(modelItem => item.Name)</td>
+                                <td>@Html.DisplayFor(modelItem => item.Position)</td>
+                                <td>@Html.DisplayFor(modelItem => item.Salary)</td>
+                                <td>@Html.DisplayFor(modelItem => item.Email)</td>
+                                <td>@Html.DisplayFor(modelItem => item.Phone)</td>
+                                <td>
+                                    <div class="action-links">
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="action-link edit">✏️ Edit</a>
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="action-link details">👁️ Details</a>
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="action-link delete">🗑️ Delete</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <div class="empty-state-icon">📭</div>
+                    <h3>No Employees Found</h3>
+                    <p>Start by creating your first employee record.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
